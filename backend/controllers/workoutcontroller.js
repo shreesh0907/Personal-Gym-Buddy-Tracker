@@ -16,18 +16,22 @@ exports.getWorkouts = async (req, res) => {
 exports.createWorkout = async (req, res) => {
     const { title, load, reps } = req.body;
 
-    if (!title || load === undefined || reps === undefined) {
+    const numericLoad = Number(load);
+    const numericReps = Number(reps);
+
+    if (!title || !Number.isFinite(numericLoad) || numericLoad < 0 ||
+        !Number.isInteger(numericReps) || numericReps < 1) {
         return res.status(400).json({
             success: false,
-            error: 'Please fill out all the fields!'
+            error: 'Provide a title, a non-negative numeric load, and a positive whole-number rep count.'
         });
     }
 
     try {
         const workout = await workoutmodel.create({
             title,
-            load,
-            reps,
+            load: numericLoad,
+            reps: numericReps,
             user_id: req.user._id
         });
 
@@ -89,18 +93,48 @@ exports.deleteWorkoutById = async (req, res) => {
 exports.updateWorkoutById = async (req, res) => {
     const { id } = req.params;
     const { data } = req.body;
+    const allowedFields = ['title', 'load', 'reps'];
 
-    if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).length === 0) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return res.status(400).json({
             success: false,
-            message: 'Please provide workout fields to update'
+            message: 'Please provide valid workout fields to update'
         });
+    }
+
+    const updates = Object.fromEntries(
+        Object.entries(data).filter(([key]) => allowedFields.includes(key))
+    );
+
+    if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Only title, load, and reps can be updated'
+        });
+    }
+
+    if ('title' in updates && (typeof updates.title !== 'string' || !updates.title.trim())) {
+        return res.status(400).json({ success: false, message: 'Title cannot be empty' });
+    }
+
+    if ('load' in updates) {
+        updates.load = Number(updates.load);
+        if (!Number.isFinite(updates.load) || updates.load < 0) {
+            return res.status(400).json({ success: false, message: 'Load must be a non-negative number' });
+        }
+    }
+
+    if ('reps' in updates) {
+        updates.reps = Number(updates.reps);
+        if (!Number.isInteger(updates.reps) || updates.reps < 1) {
+            return res.status(400).json({ success: false, message: 'Reps must be a positive whole number' });
+        }
     }
 
     try {
         const updatedWorkout = await workoutmodel.findOneAndUpdate(
             { _id: id, user_id: req.user._id },
-            data,
+            updates,
             { new: true, runValidators: true }
         );
 
