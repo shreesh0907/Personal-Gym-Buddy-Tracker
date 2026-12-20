@@ -1,4 +1,4 @@
-import { createContext, useEffect, useReducer } from "react";
+import { createContext, useReducer } from "react";
 
 export const AuthContext = createContext(null);
 
@@ -13,24 +13,25 @@ export const AuthReducer = (state, action) => {
   }
 };
 
-export const AuthContextProvider = ({ children }) => {
-  const [state, dispatch] = useReducer(AuthReducer, { user: null });
+const getInitialAuthState = () => {
+  try {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) return { user: null };
 
-  useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (!storedUser) return;
-
-      const user = JSON.parse(storedUser);
-      if (user && typeof user.token === "string" && user.token) {
-        dispatch({ type: "LOGIN", payload: user });
-      } else {
-        localStorage.removeItem("user");
-      }
-    } catch {
-      localStorage.removeItem("user");
+    const user = JSON.parse(storedUser);
+    if (user && typeof user.token === "string" && user.token) {
+      return { user };
     }
-  }, []);
+
+    localStorage.removeItem("user");
+  } catch {
+    localStorage.removeItem("user");
+  }
+  return { user: null };
+};
+
+export const AuthContextProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(AuthReducer, undefined, getInitialAuthState);
 
   return (
     <AuthContext.Provider value={{ ...state, dispatch }}>
