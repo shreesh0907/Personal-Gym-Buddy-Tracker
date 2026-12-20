@@ -9,7 +9,7 @@ const createToken = (_id) => {
 
 //login user
 exports.loginUser = async(req,res) => {
-     const {email, password} = req.body
+     const { email, password } = req.body || {}
     try {
         const user = await User.login(email, password)
         //Create a token
@@ -17,7 +17,7 @@ exports.loginUser = async(req,res) => {
 
         res.status(200).json({
             message: "You are successfully logged in",
-            email,
+            email: user.email,
             token
         })
     }
@@ -29,14 +29,14 @@ exports.loginUser = async(req,res) => {
 
 //signup user
 exports.signupUser = async(req,res) => {
-    const {email, password} = req.body
+    const { email, password } = req.body || {}
     try {
         const user = await User.signup(email, password)
         //Create a token
         const token = createToken(user._id)
-        res.status(200).json({
+        res.status(201).json({
             message: "You are successfully signed up",
-            email, 
+            email: user.email,
             token})
     }
     catch(error){
