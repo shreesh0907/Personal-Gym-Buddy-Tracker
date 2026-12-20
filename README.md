@@ -49,19 +49,22 @@ cd Personal-Gym-Buddy-Tracker
 
 ### 2. Backend
 
-Create `backend/.env` using the variable names expected by the backend:
+Copy `backend/.env.example` to `backend/.env` and configure the values:
 
 ```env
-PORT=4000
-MONGO_URI=your_mongodb_connection_string
-SECRET=your_jwt_secret
+PORT=2041
+MONGO_URI=mongodb://127.0.0.1:27017/workout_buddy
+SECRET=replace_with_a_long_random_jwt_secret
+CORS_ORIGINS=http://localhost:5173
 ```
+
+The API defaults to port `2041`, which matches the Vite development proxy. The server waits for MongoDB to connect and exits with an error if the database or JWT secret is not configured.
 
 Then install and start:
 
 ```bash
 cd backend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -71,11 +74,11 @@ In a second terminal:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Vite prints the local URL in the terminal.
+Vite prints the local URL in the terminal. The development server proxies `/api` requests to `http://localhost:2041`. For a separately hosted frontend, set `VITE_API_URL` to the backend origin and configure `CORS_ORIGINS` on the backend to include the deployed frontend origin.
 
 ## API overview
 
