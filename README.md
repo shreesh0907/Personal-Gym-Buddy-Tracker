@@ -1,82 +1,93 @@
-🏋️ Workout Buddy
-A full-stack MERN application that allows users to securely track and manage their workout sessions. Users can create an account, log in, and maintain a personalized workout history including exercise details, load, and repetitions.
+# Workout Buddy
 
-🚀 Features
-🔐 User Authentication & Authorization using JWT
-👤 User Registration & Login
-📝 Create Workout Entries
-📋 View Workout History
-❌ Delete Workouts
-💾 Persistent Data Storage with MongoDB
-🔒 Protected Routes & Secure APIs
-📱 Responsive User Interface
+A full-stack workout tracker built with the MERN stack. Users can create an account, sign in and maintain a personal history of workout sessions.
 
-🛠️ Tech Stack
-## Frontend
-React.js
-React Router
-Tailwind CSS
+## Features
 
-## Backend
-Node.js
-Express.js
-JWT Authentication
+- User registration and login
+- JWT-based authentication and protected API routes
+- Create and view workout entries
+- Update and delete workout records
+- MongoDB persistence
+- Responsive React interface
 
-## Database
-MongoDB
-Mongoose
+## Tech stack
 
-⚙️ Installation
-Clone the Repository
-git clone https://github.com/yourusername/workout-buddy.git
-cd workout-buddy
-Backend Setup
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, Vite, React Router, Tailwind CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+
+## Project structure
+
+```text
+Personal-Gym-Buddy-Tracker/
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   └── routes/
+└── frontend/
+    └── src/
+        ├── components/
+        ├── context/
+        ├── hooks/
+        └── pages/
+```
+
+## Getting started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/shreesh0907/Personal-Gym-Buddy-Tracker.git
+cd Personal-Gym-Buddy-Tracker
+```
+
+### 2. Backend
+
+Copy `backend/.env.example` to `backend/.env` and configure the values:
+
+```env
+PORT=2041
+MONGO_URI=mongodb://127.0.0.1:27017/workout_buddy
+SECRET=replace_with_a_long_random_jwt_secret
+CORS_ORIGINS=http://localhost:5173
+```
+
+The API defaults to port `2041`, which matches the Vite development proxy. The server waits for MongoDB to connect and exits with an error if the database or JWT secret is not configured.
+
+Then install and start:
+
+```bash
 cd backend
-npm install
-
-Create a .env file:
-
-PORT=4000
-MONGO_URI=your_mongodb_connection_string
-SECRET=your_jwt_secret
-
-Start Backend Server:
+npm ci
 npm run dev
-Frontend Setup
+```
+
+### 3. Frontend
+
+In a second terminal:
+
+```bash
 cd frontend
-npm install
+npm ci
 npm run dev
+```
 
-Frontend will run on:
-http://localhost:5173
+Vite prints the local URL in the terminal. The development server proxies `/api` requests to `http://localhost:2041`. For a separately hosted frontend, set `VITE_API_URL` to the backend origin and configure `CORS_ORIGINS` on the backend to include the deployed frontend origin.
 
+## API overview
 
-## Backend --
-    npm init -y
-    npm i express
-    npm i nodemon
-    npm i dotenv
-    npm i mongoose
-    npm i mongodb
+The workout resource supports create, list, retrieve, update and delete operations. Check `backend/routes/workout.js` for the exact route definitions and authentication requirements.
 
-## API Endpoints --
-Get all the workouts docs   >> [GET /workouts]
-Create a new workout doc    >> [POST /workouts]
-Get a single workout doc    >> [GET /workouts/:id]
-Delete a single workout doc >> [DELETE /workouts/:id]
-Updates a single workout    >> [PATCH /workouts/:id]
+## Security
 
-🔑 Authentication
+Keep database credentials and signing secrets in local environment files. Never commit real credentials or expose server-only secrets in the frontend.
 
-This application uses JSON Web Tokens (JWT) for authentication.
-Protected operations such as creating and deleting workouts require a valid user token.
+---
 
-## Future Improvements
-✏️ Edit Existing Workouts
-📊 Workout Analytics Dashboard
-📅 Workout Calendar View
-🏆 Fitness Goal Tracking
-🌙 Dark Mode Support
-
-👨‍💻 Author
-Shreesh Pandey
+Built by Shreesh Pandey.
