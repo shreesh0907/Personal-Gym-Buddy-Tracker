@@ -1,66 +1,80 @@
-const mongoose = require ('mongoose')
-const bcrypt = require('bcrypt')
-const validator = require('validator')
+const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
+const validator = require('validator');
 
-//Signup Schema
-const Schema = mongoose.Schema
+const Schema = mongoose.Schema;
 const userSchema = new Schema({
-    email:{
+    email: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        trim: true,
+        lowercase: true
     },
     password: {
         type: String,
         required: true
     }
-})
+});
 
-//Static Signup Method
-userSchema.statics.signup = async function(email, password){
-    //Error Handling in Signup
-    const exists = await this.findOne({email})
-    if (!email || !password){
-        throw new Error('All fields are mandatory!')
-    }
-    if (!validator.isEmail(email)){
-        throw new Error('Email is not valid')
-    }
-    if (!validator.isStrongPassword(password)){
-        throw new Error('Please enter a stronger password')
-    }
-    if (exists){
-        throw new Error('A user with this email already exists!')
+// Register a user with a normalized email and a securely hashed password.
+userSchema.statics.signup = async function (email, password) {
+    if (typeof email !== 'string' || typeof password !== 'string' ||
+        !email.trim() || !password) {
+        throw new Error('Email and password are required');
     }
 
-    //Password Encrypter
-    const salt = await bcrypt.genSalt(10)
-    const hash = await bcrypt.hash(password, salt)
+    const normalizedEmail = email.trim().toLowerCase();
 
-    //Saving the email and password in the database
-    const user = await this.create({email, password: hash})
-
-    //Returning the user
-    return user
-}
-
-//Static Login Method
-userSchema.statics.login = async function(email, password){
-    //Error Handling in Login
-    const user = await this.findOne({email})
-    if (!email || !password){
-        throw new Error('All fields are mandatory!')
-    }
-    if (!user){
-        throw new Error('Incorrect Email ID!')
-    }
-    const match = await bcrypt.compare(password, user.password)
-    if (!match){
-        throw new Error('Incorrect Password')
+    if (!validator.isEmail(normalizedEmail)) {
+        throw new Error('Email is not valid');
     }
 
-    //Returning the user
-    return user
-}
+    if (!validator.isStrongPassword(password)) {
+        throw new Error('Please enter a stronger password');
+    }
 
-module.exports = mongoose.model('User', userSchema)
+    const exists = await this.findOne({ email: normalizedEmail });
+    if (exists) {
+        throw new Error('A user with this email already exists');
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+
+    try {
+        return await this.create({ email: normalizedEmail, password: hash });
+    } catch (error) {
+        // The unique index is the final protection against concurrent signups.
+        if (error.code === 11000) {
+            throw new Error('A user with this email already exists');
+        }
+        throw error;
+    }
+};
+
+// Authenticate using the same normalized email format as registration.
+userSchema.statics.login = async function (email, password) {
+    if (typeof email !== 'string' || typeof password !== 'string' ||
+        !email.trim() || !password) {
+        throw new Error('Email and password are required');
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!validator.isEmail(normalizedEmail)) {
+        throw new Error('Email is not valid');
+    }
+
+    const user = await this.findOne({ email: normalizedEmail });
+    if (!user) {
+        throw new Error('Incorrect email or password');
+    }
+
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+        throw new Error('Incorrect email or password');
+    }
+
+    return user;
+};
+
+module.exports = mongoose.model('User', userSchema);
