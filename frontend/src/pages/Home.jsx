@@ -1,51 +1,68 @@
-import React, { useEffect} from 'react'
-import { useSearchParams } from 'react-router-dom'
-import WorkoutDetails from '../components/WorkoutDetails'
-import Workoutform from '../components/Workoutform'
-import { useWorkoutsContext } from '../hooks/useWorkoutContext'
-import { useAuthContext } from '../hooks/useAuthContext'
+import { useEffect, useState } from "react";
+import WorkoutDetails from "../components/WorkoutDetails";
+import Workoutform from "../components/Workoutform";
+import { useWorkoutsContext } from "../hooks/useWorkoutContext";
+import { useAuthContext } from "../hooks/useAuthContext";
+import { apiUrl } from "../utils/api";
 
 const Home = () => {
-  const {workouts, dispatch} = useWorkoutsContext()
-  const {user} = useAuthContext()
+  const { workouts, dispatch } = useWorkoutsContext();
+  const { user } = useAuthContext();
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchWorkouts = async() => {
-      const response = await fetch('/api/workouts', {
-        headers: {
-          'Authorization': `Bearer ${user.token}`
+    if (!user?.token) return;
+
+    const controller = new AbortController();
+    fetch(apiUrl("/api/workouts"), {
+      headers: { Authorization: `Bearer ${user.token}` },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const json = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(json.error || json.message || "Unable to load workouts");
+        }
+        return json;
+      })
+      .then((json) => {
+        if (!controller.signal.aborted) {
+          dispatch({
+            type: "SET_WORKOUTS",
+            payload: Array.isArray(json.data) ? json.data : [],
+          });
         }
       })
-      const json = await response.json()
-      if(response.ok){
-        //setWorkout(json.data)
-        dispatch({type: 'SET_WORKOUTS', payload: json.data})
-      }
-    }
-    if (user){
-      fetchWorkouts()
-    }
-  }, [dispatch, user])
+      .catch((requestError) => {
+        if (!controller.signal.aborted && requestError.name !== "AbortError") {
+          setError(requestError.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [dispatch, user?.token]);
 
   return (
-   <div className='max-w-7xl mx-auto p-8'>
-  <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
+    <main className="mx-auto max-w-7xl p-4 sm:p-8">
+      {error && <p className="mb-4 rounded bg-red-100 p-3 text-red-800" role="alert">{error}</p>}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <section className="lg:col-span-2" aria-label="Your workouts">
+          {isLoading ? (
+            <p role="status">Loading workouts...</p>
+          ) : workouts.length === 0 ? (
+            <p role="status">No workouts yet. Add your first workout.</p>
+          ) : (
+            workouts.map((workout) => <WorkoutDetails key={workout._id} workout={workout} />)
+          )}
+        </section>
+        <aside className="h-fit lg:sticky lg:top-6"><Workoutform /></aside>
+      </div>
+    </main>
+  );
+};
 
-    <div className='lg:col-span-2'>
-      {workouts.map((workout) => (
-        <WorkoutDetails
-          key={workout._id}
-          workout={workout}
-        />
-      ))}
-    </div>
-
-    <div className='sticky top-6 h-fit'>
-      <Workoutform />
-    </div>
-
-  </div>
-</div>
-  )
-}
-export default Home
+export default Home;

@@ -1,34 +1,42 @@
-import { useEffect } from "react";
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useReducer } from "react";
-export const AuthContext = createContext()
 
-export const AuthReducer =(state, action)=> {
-    switch(action.type){
-        case 'LOGIN':
-            return {user: action.payload}
-        case 'LOGOUT':
-            return {user: null}
-        default:
-            return state
+export const AuthContext = createContext(null);
+
+export const AuthReducer = (state, action) => {
+  switch (action.type) {
+    case "LOGIN":
+      return { user: action.payload };
+    case "LOGOUT":
+      return { user: null };
+    default:
+      return state;
+  }
+};
+
+const getInitialAuthState = () => {
+  try {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) return { user: null };
+
+    const user = JSON.parse(storedUser);
+    if (user && typeof user.token === "string" && user.token) {
+      return { user };
     }
-}
 
-export const AuthContextProvider = ({children}) => {
-    const[state,dispatch] = useReducer(AuthReducer, {
-        user: null
-    })
+    localStorage.removeItem("user");
+  } catch {
+    localStorage.removeItem("user");
+  }
+  return { user: null };
+};
 
-    useEffect(() => {
-        const user = JSON.parse(localStorage.getItem('user'))
-        if(user){
-            dispatch({type: 'LOGIN', payload: user})
-        }
-    }, [])
+export const AuthContextProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(AuthReducer, undefined, getInitialAuthState);
 
-    console.log('AuthContext State:', state)
-    return(
-        <AuthContext.Provider value={{...state, dispatch}}>
-            {children}
-        </AuthContext.Provider>
-    )
-}
+  return (
+    <AuthContext.Provider value={{ ...state, dispatch }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};

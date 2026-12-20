@@ -1,8 +1,10 @@
->> Backend
-backend/node_modules
+# Local environment files
 backend/.env
-backend/package-lock.json
+frontend/.env
 
->> Frontend
-frontend/node_modules
-frontend/package-lock.json
+# Dependencies
+backend/node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
