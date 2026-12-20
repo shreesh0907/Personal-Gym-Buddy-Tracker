@@ -1,6 +1,14 @@
+<div align="center">
+
 # Workout Buddy
 
-A full-stack workout tracker built with the MERN stack. Users can create an account, sign in and maintain a personal history of workout sessions.
+**A simple, personal space to track workouts and build consistency.**
+
+<img src="https://img.shields.io/badge/MERN-111827?style=flat-square&labelColor=1f2937" alt="MERN"/> <img src="https://img.shields.io/badge/React-111827?style=flat-square&labelColor=1f2937" alt="React"/> <img src="https://img.shields.io/badge/Express-111827?style=flat-square&labelColor=1f2937" alt="Express"/> <img src="https://img.shields.io/badge/MongoDB-111827?style=flat-square&labelColor=1f2937" alt="MongoDB"/>
+
+</div>
+
+---
 
 ## Features
 
@@ -91,3 +99,4 @@ Keep database credentials and signing secrets in local environment files. Never 
 ---
 
 Built by Shreesh Pandey.
+
